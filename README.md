@@ -27,9 +27,13 @@
 
 ## 📲 Instalación paso a paso (Termux)
 
+**Termux** es una terminal Linux con **shell (bash)** que corre en Android sin root. Desde ahí se instalan Node.js, ffmpeg y todo lo que necesita el bot. Es una de las apps más usadas para correr bots en el celular, con más de 10 M de descargas en Google Play.
+
 ### 1️⃣ Instala Termux
 
-Descárgalo desde **F-Droid**: https://f-droid.org (la versión de Play Store ya no se actualiza).
+Puedes instalarlo desde **Google Play** o desde **F-Droid**: https://f-droid.org
+
+> ⚠️ Usa la misma fuente para Termux y sus complementos (como **Termux:Boot**). Si mezclas Play Store con F-Droid, Android rechaza la instalación porque la firma no coincide.
 
 ### 2️⃣ Permiso de almacenamiento
 
@@ -86,7 +90,7 @@ pm2 save
 
 Ver logs: `pm2 logs bihk-bot`
 
-**Arrancar solo al reiniciar el celular:** instala **Termux:Boot** (F-Droid), ábrelo una vez y ejecuta:
+**Arrancar solo al reiniciar el celular:** instala **Termux:Boot** (desde la misma fuente que Termux), ábrelo una vez y ejecuta:
 
 ```bash
 mkdir -p ~/.termux/boot
