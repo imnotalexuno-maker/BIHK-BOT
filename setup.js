@@ -2,7 +2,6 @@
 // Asistente de vinculación: se ejecuta antes de encender el bot con `npm start`.
 import fs from 'fs';
 import path from 'path';
-import readline from 'readline';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -36,21 +35,35 @@ function isLinked() {
   }
 }
 
-// Cola de líneas: así no se pierde ninguna respuesta aunque lleguen juntas.
+// Lee líneas de la terminal en modo normal (eco y Enter los maneja el sistema).
+// Así funciona con el teclado de Termux sin depender de readline.
 function createAsker() {
-  const rl = readline.createInterface({ input: process.stdin, terminal: true });
   const pending = [];
   const waiters = [];
+  let buffer = '';
   let closed = false;
 
-  rl.on('line', (line) => {
-    if (waiters.length) waiters.shift()(line);
-    else pending.push(line);
-  });
-  rl.on('close', () => {
+  const deliver = (line) => (waiters.length ? waiters.shift()(line) : pending.push(line));
+
+  const onData = (chunk) => {
+    buffer += chunk;
+    let idx;
+    while ((idx = buffer.search(/[\r\n]/)) !== -1) {
+      const line = buffer.slice(0, idx);
+      buffer = buffer.slice(idx + 1).replace(/^\n/, '');
+      deliver(line);
+    }
+  };
+
+  const onEnd = () => {
     closed = true;
     while (waiters.length) waiters.shift()(null);
-  });
+  };
+
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', onData);
+  process.stdin.on('end', onEnd);
+  process.stdin.resume();
 
   const ask = (question) => {
     process.stdout.write(question);
@@ -59,7 +72,13 @@ function createAsker() {
     return new Promise((resolve) => waiters.push(resolve));
   };
 
-  return { ask, close: () => rl.close() };
+  const close = () => {
+    process.stdin.removeListener('data', onData);
+    process.stdin.removeListener('end', onEnd);
+    process.stdin.pause();
+  };
+
+  return { ask, close };
 }
 
 async function main() {
@@ -74,7 +93,7 @@ async function main() {
 
   const env = readEnv();
   const { ask, close } = createAsker();
-  const abort = () => {
+  const cancelled = () => {
     throw new Error('Configuración cancelada.');
   };
 
@@ -85,7 +104,7 @@ async function main() {
 
   let method = '';
   while (!method) {
-    const answer = (await ask('  Elige 1 o 2: ') ?? abort()).trim();
+    const answer = ((await ask('  Elige 1 o 2: ')) ?? cancelled()).trim();
     if (answer === '1') method = 'qr';
     if (answer === '2') method = 'code';
   }
@@ -94,7 +113,7 @@ async function main() {
   if (method === 'code') {
     const hint = phone ? ` (Enter para ${phone})` : '';
     for (;;) {
-      const typed = (await ask(`\n  Número del bot, con código de país y sin +${hint}: ` ) ?? abort())
+      const typed = (((await ask(`\n  Número del bot, con código de país y sin +${hint}: `)) ?? cancelled()))
         .trim()
         .replace(/\D/g, '');
       const value = typed || phone;
