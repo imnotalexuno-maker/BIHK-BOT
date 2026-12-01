@@ -1,121 +1,178 @@
-<div align="center">
+# BIHK-BOT
 
-# 🤖 BIHK-BOT
-
-**Bot de WhatsApp para grupos y chats privados, hecho para correr desde tu celular con Termux**
+Bot de WhatsApp para grupos y chats privados. Corre en Termux (Android) con comandos que empiezan con `/`.
 
 ![Node](https://img.shields.io/badge/Node-%E2%89%A518-339933?logo=nodedotjs&logoColor=white)
 ![Termux](https://img.shields.io/badge/Termux-Android-3DDC84?logo=android&logoColor=white)
-![Baileys](https://img.shields.io/badge/Baileys-6.7-25D366?logo=whatsapp&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
-![Sin puertos](https://img.shields.io/badge/Puertos-cerrados-critical)
-
-</div>
 
 ---
 
-## ✨ Qué hace
+## Instalación en Termux
 
-- 🧰 **Utilidades:** clima, criptomonedas, traducción, Wikipedia, códigos QR
-- 🎨 **Stickers:** de imagen o de video (animado)
-- 🎮 **Diversión:** dados, moneda, bola mágica, chistes
-- 👥 **Grupos:** tagall, hidetag, expulsar, agregar, dar o quitar admin, abrir/cerrar grupo, antilink
-- 🛡️ **Admins:** dueño principal + admins extra, prefijo configurable, estado del bot
-- 🔐 **Seguro:** sin puertos abiertos, secretos fuera de git, anti-spam
+Termux es una terminal Linux (shell bash) para Android. No necesita root.
 
----
+Instálalo desde Google Play o F-Droid. Si usas **Termux:Boot**, instálalo desde la misma fuente que Termux.
 
-## 📲 Instalación paso a paso (Termux)
-
-**Termux** es una terminal Linux con **shell (bash)** que corre en Android sin root. Desde ahí se instalan Node.js, ffmpeg y todo lo que necesita el bot. Es una de las apps más usadas para correr bots en el celular, con más de 10 M de descargas en Google Play.
-
-### 1️⃣ Instala Termux
-
-Puedes instalarlo desde **Google Play** o desde **F-Droid**: https://f-droid.org
-
-> ⚠️ Usa la misma fuente para Termux y sus complementos (como **Termux:Boot**). Si mezclas Play Store con F-Droid, Android rechaza la instalación porque la firma no coincide.
-
-### 2️⃣ Permiso de almacenamiento
+### 1. Permiso de almacenamiento
 
 ```bash
 termux-setup-storage
 ```
 
-Acepta el permiso en el diálogo.
-
-### 3️⃣ Actualiza e instala lo necesario
+### 2. Actualizar paquetes
 
 ```bash
-pkg update -y && pkg upgrade -y
-pkg install -y git nodejs ffmpeg
+pkg update
 ```
 
-### 4️⃣ Clona el repositorio
+```bash
+pkg upgrade
+```
+
+### 3. Instalar herramientas
+
+```bash
+pkg install git
+```
+
+```bash
+pkg install nodejs
+```
+
+```bash
+pkg install ffmpeg
+```
+
+### 4. Descargar el bot
+
+```bash
+cd ~
+```
 
 ```bash
 git clone https://github.com/imnotalexuno-maker/BIHK-BOT.git
+```
+
+```bash
 cd BIHK-BOT
 ```
 
-### 5️⃣ Instala y configura
+### 5. Instalar dependencias
 
 ```bash
 npm install
+```
+
+Si `npm install` falla por compilación, instala las herramientas de compilación y repite el paso:
+
+```bash
+pkg install python make clang
+```
+
+```bash
+npm install
+```
+
+### 6. Configurar el número
+
+```bash
 cp .env.example .env
+```
+
+```bash
 nano .env
 ```
 
-En `BOT_PHONE` pon el número **del bot**, con código de país y sin `+`. Ejemplo: `5215512345678`.
-Guarda con `Ctrl + O`, `Enter`, y sal con `Ctrl + X`.
+En `BOT_PHONE` escribe el número **del bot**, con código de país y sin `+`. Ejemplo: `5215512345678`.
 
-### 6️⃣ Enciende y vincula
+Para guardar en nano: `Ctrl + O`, `Enter`, luego `Ctrl + X`.
+
+### 7. Iniciar y vincular
 
 ```bash
 npm start
 ```
 
-Aparecerá un código de 8 caracteres. En WhatsApp del bot:
-**Ajustes → Dispositivos vinculados → Vincular con número de teléfono** → escribe el código.
+Aparecerá un código de 8 caracteres. En WhatsApp del bot ve a **Dispositivos vinculados → Vincular con número de teléfono** y escríbelo.
 
-Cuando salga `BIHK-BOT conectado ✅`, ya responde. Para detenerlo: `Ctrl + C`.
+Cuando salga `BIHK-BOT conectado`, el bot ya responde. Para detenerlo, presiona `Ctrl + C`.
 
-### 7️⃣ Déjalo encendido 24/7
+### 8. Dejarlo encendido 24/7
 
 ```bash
-npm i -g pm2
+npm install -g pm2
+```
+
+```bash
 termux-wake-lock
+```
+
+```bash
 pm2 start index.js --name bihk-bot
+```
+
+```bash
 pm2 save
 ```
 
-Ver logs: `pm2 logs bihk-bot`
+Ver logs:
 
-**Arrancar solo al reiniciar el celular:** instala **Termux:Boot** (desde la misma fuente que Termux), ábrelo una vez y ejecuta:
+```bash
+pm2 logs bihk-bot
+```
+
+**Arrancar solo al reiniciar el celular:** instala Termux:Boot, ábrelo una vez y crea el script:
 
 ```bash
 mkdir -p ~/.termux/boot
-printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\npm2 resurrect\n' > ~/.termux/boot/bihk.sh
+```
+
+```bash
+nano ~/.termux/boot/bihk.sh
+```
+
+Dentro del archivo pon estas dos líneas:
+
+```bash
+termux-wake-lock
+pm2 resurrect
+```
+
+Guarda y dale permiso de ejecución:
+
+```bash
 chmod +x ~/.termux/boot/bihk.sh
 ```
 
-Y quita la optimización de batería de Termux en los ajustes de Android.
-
-> ⚡ **Atajo:** `bash install.sh` hace los pasos 3, 5 y 7 de una vez.
+En los ajustes de Android, quita la optimización de batería a Termux y a Termux:Boot.
 
 ---
 
-## 🧭 Uso
+## Problemas comunes
 
-Los comandos empiezan con `/`. Escribe `/menu` para ver la lista completa.
+- **`pkg` es lento o falla:** cambia de servidor con `termux-change-repo` y vuelve a intentar `pkg update`.
+- **`npm install` falla:** usa los comandos del paso 5.
+- **El código de vinculación no aparece:** revisa que `BOT_PHONE` esté bien escrito en `.env`.
+- **Se desvinculó o pide vincular otra vez:** borra la carpeta de sesión y repite el paso 7:
 
-Cambia el prefijo cuando quieras: `/prefix !` → ahora usas `!menu`.
+```bash
+rm -rf session
+```
 
 ---
 
-## 📜 Comandos
+## Uso
 
-<details>
-<summary><b>🧰 General</b></summary>
+Los comandos empiezan con `/`. Escribe `/menu` para ver la lista.
+
+Para cambiar el prefijo: `/prefix !` (después usas `!menu`).
+
+---
+
+## Comandos
+
+### General
 
 | Comando | Qué hace |
 |---|---|
@@ -123,95 +180,82 @@ Cambia el prefijo cuando quieras: `/prefix !` → ahora usas `!menu`.
 | `/ping` | Comprueba que responde |
 | `/id` | Muestra el ID del chat y tu número |
 | `/clima <ciudad>` | Clima actual |
-| `/cripto [id]` | Precio en USD y MXN (ej. `bitcoin`) |
-| `/traducir <de> <a> <texto>` | Traduce (ej. `/traducir es en Hola`) |
+| `/cripto [id]` | Precio en USD y MXN, por ejemplo `bitcoin` |
+| `/traducir <de> <a> <texto>` | Traduce, por ejemplo `/traducir es en Hola` |
 | `/wiki <tema>` | Resumen de Wikipedia en español |
 | `/qr <texto>` | Código QR |
 
-</details>
-
-<details>
-<summary><b>🎮 Diversión</b></summary>
+### Diversión
 
 | Comando | Qué hace |
 |---|---|
 | `/dado [caras]` | Tira un dado |
 | `/moneda` | Cara o cruz |
 | `/pregunta <pregunta>` | Bola mágica |
-| `/chiste` | Chiste aleatorio (en inglés) |
+| `/chiste` | Chiste aleatorio, en inglés |
 | `/encuesta <pregunta> \| op1 \| op2` | Encuesta de WhatsApp |
 
-</details>
-
-<details>
-<summary><b>🎨 Stickers</b></summary>
+### Stickers
 
 | Comando | Qué hace |
 |---|---|
-| `/sticker` | Imagen → sticker (en el pie o respondiendo a la imagen) |
-| `/sticker-audio` | Video → sticker animado (máx. 8 s, sin audio) |
+| `/sticker` | Imagen a sticker. Envíala con el comando en el pie, o responde a una imagen |
+| `/sticker-audio` | Video a sticker animado, y su audio como nota de voz (máx. 8 s) |
 
-</details>
+### Grupos
 
-<details>
-<summary><b>👥 Grupos</b> (el bot debe ser admin en la mayoría)</summary>
-
-| Comando | Quién puede | Qué hace |
-|---|---|---|
-| `/ginfo` | Todos | Info del grupo |
-| `/tagall [mensaje]` | Admins del grupo | Menciona a todos |
-| `/hidetag <texto>` | Admins del grupo | Notifica a todos sin mostrar menciones |
-| `/kick @usuario` | Admins del grupo | Expulsa a un miembro |
-| `/add <número>` | Admins del grupo | Agrega por número |
-| `/promote @usuario` | Admins del grupo | Da admin |
-| `/demote @usuario` | Admins del grupo | Quita admin |
-| `/grupo abrir\|cerrar` | Admins del grupo | Todos escriben / solo admins |
-| `/link` | Admins del grupo | Enlace de invitación |
-| `/antilink on\|off` | Admins del grupo | Borra enlaces de grupos de no-admins |
-
-</details>
-
-<details>
-<summary><b>🛡️ Admin del bot</b></summary>
+Los comandos marcados con admin del grupo requieren que quien los usa sea admin, y que el bot también sea admin.
 
 | Comando | Quién puede | Qué hace |
 |---|---|---|
-| `/prefix [nuevo]` | Admins | Ver o cambiar el prefijo |
-| `/status` | Admins | Uptime, RAM y versión |
-| `/admin add\|del\|list` | Solo dueño | Gestionar admins extra |
+| `/ginfo` | Todos | Información del grupo |
+| `/tagall [mensaje]` | Admin del grupo | Menciona a todos |
+| `/hidetag <texto>` | Admin del grupo | Notifica a todos sin mostrar menciones |
+| `/kick @usuario` | Admin del grupo | Expulsa a un miembro |
+| `/add <número>` | Admin del grupo | Agrega por número |
+| `/promote @usuario` | Admin del grupo | Da admin |
+| `/demote @usuario` | Admin del grupo | Quita admin |
+| `/grupo abrir\|cerrar` | Admin del grupo | Todos escriben, o solo admins |
+| `/link` | Admin del grupo | Enlace de invitación |
+| `/antilink on\|off` | Admin del grupo | Borra enlaces de grupos enviados por no admins |
 
-</details>
+### Admin del bot
+
+| Comando | Quién puede | Qué hace |
+|---|---|---|
+| `/prefix [nuevo]` | Admins del bot | Ver o cambiar el prefijo |
+| `/status` | Admins del bot | Uptime, RAM y versión |
+| `/admin add\|del\|list` | Solo el dueño | Gestionar admins extra |
 
 ---
 
-## 👑 Roles
+## Roles
 
 - **Dueño (admin principal):** la cuenta vinculada con `BOT_PHONE`. Sus comandos funcionan en grupos y en su chat consigo mismo.
 - **Admins extra:** el dueño los agrega con `/admin add <número o @tag>`.
 
 ---
 
-## 🛡️ Seguridad
+## Stickers con audio
 
-- 🔑 **Secretos fuera del código:** `.env` está en `.gitignore`. Solo se sube `.env.example`.
-- 📁 **`session/` nunca se sube:** tiene las credenciales de la cuenta. Si se filtra, cierra sesión desde WhatsApp → Dispositivos vinculados.
-- 🚪 **Sin puertos abiertos:** el bot solo hace conexiones salientes.
-- 🌐 **APIs con lista blanca:** solo llama a hosts permitidos, por HTTPS, con timeout y tamaño máximo.
-- 🧱 **Sin shell:** ffmpeg recibe argumentos en lista; el texto del usuario nunca se ejecuta.
-- 🚦 **Anti-spam:** 5 comandos cada 10 s por usuario (el dueño está exento).
-- 🔗 **Antilink:** borra enlaces de grupos de no-admins si el bot es admin.
-- 🧹 **Temporales:** los archivos de conversión se borran al terminar.
-- 🔄 **Dependencias:** revisa con `npm audit`.
+WhatsApp no tiene una forma pública de crear un sticker con sonido desde un bot. Por eso `/sticker-audio` envía dos mensajes: el sticker animado, sin sonido, y el audio del video como nota de voz.
 
 ---
 
-## 🎨 Notas de stickers
+## Seguridad
 
-El formato de sticker de WhatsApp (WebP) no lleva audio, así que `/sticker-audio` conserva la animación y quita el sonido.
+- `.env` está en `.gitignore`. Solo se sube `.env.example`.
+- La carpeta `session/` tiene las credenciales de la cuenta. Nunca la subas. Si se filtra, cierra sesión desde WhatsApp en Dispositivos vinculados.
+- El bot no abre puertos. Solo hace conexiones salientes.
+- Las APIs están en una lista permitida, solo por HTTPS, con timeout y tamaño máximo.
+- ffmpeg recibe argumentos en lista. El texto de los usuarios nunca se ejecuta en una shell.
+- Anti-spam: 5 comandos cada 10 segundos por usuario. El dueño está exento.
+- Los archivos temporales se borran al terminar.
+- Revisa dependencias con `npm audit`.
 
 ---
 
-## 🧩 Crear un comando
+## Crear un comando
 
 Crea `commands/nombre.js`:
 
@@ -224,15 +268,15 @@ export default {
   // group: true,       // solo en grupos
   // groupAdmin: true,  // solo admins del grupo (el bot también debe serlo)
   async run(ctx) {
-    await ctx.reply('¡Hola! 👋');
+    await ctx.reply('¡Hola!');
   }
 };
 ```
 
-Luego reinicia con `pm2 restart bihk-bot`.
+Después reinicia con `pm2 restart bihk-bot`.
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 MIT

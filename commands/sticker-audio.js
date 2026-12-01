@@ -1,17 +1,26 @@
-import { MAX_INPUT_BYTES, download, pickMedia, videoToSticker } from '../lib/media.js';
+import { MAX_INPUT_BYTES, download, pickMedia, videoToAudio, videoToSticker } from '../lib/media.js';
 
+// WhatsApp no tiene una API pública para stickers con sonido, así que se envían dos mensajes:
+// el sticker animado y el audio como nota de voz.
 export default {
   name: 'sticker-audio',
-  desc: 'Crea un sticker animado desde un video (máx 8 s, sin audio)',
+  desc: 'Video → sticker animado + su audio como nota de voz (máx. 8 s)',
   usage: '(en el pie de un video o respondiendo a uno)',
   async run(ctx) {
     const found = pickMedia(ctx, 'videoMessage');
     if (!found) {
-      return ctx.reply(`🎬 Envía un video con ${ctx.prefix}sticker-audio en el pie, o responde a un video con ${ctx.prefix}sticker-audio`);
+      return ctx.reply(`Envía un video con ${ctx.prefix}sticker-audio en el pie, o responde a un video con ${ctx.prefix}sticker-audio`);
     }
-    await ctx.reply('⏳ Creando sticker...');
     const buf = await download(ctx.sock, found);
-    if (buf.length > MAX_INPUT_BYTES) return ctx.reply('El video es muy grande (máx 16 MB).');
+    if (buf.length > MAX_INPUT_BYTES) return ctx.reply('El video es muy grande (máx. 16 MB).');
+
     await ctx.send({ sticker: await videoToSticker(buf) });
+
+    const audio = await videoToAudio(buf);
+    if (audio) {
+      await ctx.send({ audio, mimetype: 'audio/ogg; codecs=opus', ptt: true });
+    } else {
+      await ctx.reply('Este video no tiene audio; solo se envió el sticker.');
+    }
   }
 };
