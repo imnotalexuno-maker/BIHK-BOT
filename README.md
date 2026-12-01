@@ -48,8 +48,6 @@ Los avisos `npm warn allow-scripts` son normales; no son errores.
 
 ## Actualizar
 
-Entra a la carpeta del bot y ejecuta:
-
 ```bash
 cd ~/BIHK-BOT
 ```
@@ -58,49 +56,88 @@ cd ~/BIHK-BOT
 npm run update
 ```
 
-La actualización:
+La actualización respalda tu sesión, `.env` y datos; detiene el bot; descarga la nueva versión y lo vuelve a encender. **No cierra la sesión**. Si algo falla, regresa a la versión anterior.
 
-- Respalda tu sesión, `.env` y datos antes de tocar nada.
-- Detiene el bot, descarga la nueva versión, instala dependencias y lo vuelve a encender.
-- **No cierra la sesión**: no tienes que vincular de nuevo.
-- Si algo falla, regresa a la versión anterior y reinicia el bot.
+Si hay cambios locales en archivos del proyecto, no se actualiza. Revísalos con `git status`.
 
-Si tienes cambios locales en archivos del proyecto, la actualización no se ejecuta. Revísalos con `git status`.
+## Inteligencia artificial (opcional)
+
+```bash
+npm run setup:ia
+```
+
+Pega tu API key de OpenAI o Groq y elige el modelo. Después aplica el cambio:
+
+```bash
+npm stop
+```
+
+```bash
+npm start
+```
+
+Usa `/ia <pregunta>`. Cada usuario puede hacer 3 consultas por minuto.
 
 ## Comandos
 
+**Utilidades**
+
 | Comando | Descripción |
 |---|---|
-| `/menu` | Lista de comandos |
-| `/ping` | Comprueba que responde |
-| `/id` | ID del chat y tu número |
 | `/clima <ciudad>` | Clima actual |
 | `/cripto [id]` | Precio en USD y MXN |
-| `/traducir <de> <a> <texto>` | Traducción |
+| `/traducir <de> <a> <texto>` | Traducción (`/traducir es en Hola`) |
 | `/wiki <tema>` | Resumen de Wikipedia |
 | `/qr <texto>` | Código QR |
+| `/calc <expresión>` | Calculadora (`/calc 2+3*4`) |
+| `/hora [zona]` | Fecha y hora (`/hora America/Bogota`) |
+| `/password [longitud]` | Contraseña segura (solo en privado) |
+| `/base64 enc\|dec <texto>` | Codificar o decodificar |
+| `/ia <pregunta>` | Inteligencia artificial |
+
+**Stickers**
+
+| Comando | Descripción |
+|---|---|
+| `/sticker` | Imagen o video a sticker. Envíalo con el comando en el pie, o responde a uno |
+| `/sticker name: Mi pack descripción: Mi nombre` | Igual, con nombre del pack y autor |
+| `/sticker-audio` | Video a sticker animado, y su audio como nota de voz |
+| `/toimg` | Sticker a imagen (responde a un sticker) |
+
+**Diversión**
+
+| Comando | Descripción |
+|---|---|
 | `/dado [caras]` | Dado |
 | `/moneda` | Cara o cruz |
 | `/pregunta <texto>` | Bola mágica |
 | `/chiste` | Chiste aleatorio |
 | `/encuesta <pregunta> \| op1 \| op2` | Encuesta |
-| `/sticker` | Imagen a sticker |
-| `/sticker-audio` | Video a sticker animado y audio |
+
+**Grupos** (los marcados requieren ser admin del grupo)
+
+| Comando | Descripción |
+|---|---|
 | `/ginfo` | Información del grupo |
-| `/tagall [texto]` | Menciona a todos (admin del grupo) |
-| `/hidetag <texto>` | Notifica sin menciones visibles (admin del grupo) |
-| `/kick @usuario` | Expulsa (admin del grupo) |
-| `/add <número>` | Agrega por número (admin del grupo) |
-| `/promote @usuario` | Da admin (admin del grupo) |
-| `/demote @usuario` | Quita admin (admin del grupo) |
-| `/grupo abrir\|cerrar` | Abre o cierra el grupo (admin del grupo) |
-| `/link` | Enlace de invitación (admin del grupo) |
-| `/antilink on\|off` | Borra enlaces de grupos (admin del grupo) |
-| `/prefix [nuevo]` | Ver o cambiar el prefijo (admin del bot) |
-| `/status` | Estado del bot (admin del bot) |
+| `/tagall [texto]` | Menciona a todos |
+| `/hidetag <texto>` | Notifica sin menciones visibles |
+| `/kick @usuario` | Expulsa |
+| `/add <número>` | Agrega por número |
+| `/promote @usuario` / `/demote @usuario` | Da o quita admin |
+| `/grupo abrir\|cerrar` | Todos escriben, o solo admins |
+| `/link` | Enlace de invitación |
+| `/antilink on\|off` | Borra enlaces de grupos |
+
+**Admin del bot**
+
+| Comando | Descripción |
+|---|---|
+| `/menu` | Menú con banner |
+| `/prefix [nuevo]` | Ver o cambiar el prefijo |
+| `/status` | Estado del bot |
 | `/admin add\|del\|list` | Admins extra (solo el dueño) |
 
-El dueño es la cuenta vinculada al bot. Los admins extra se agregan con `/admin add`.
+El dueño es la cuenta vinculada al bot.
 
 ## Control del bot
 
@@ -123,10 +160,11 @@ Los registros quedan en `logs/bot.log`. Quita la optimización de batería de Te
 | Mensaje | Solución |
 |---|---|
 | `git clone` dice que la carpeta ya existe | Ya lo clonaste. Usa `cd ~/BIHK-BOT` y luego `npm run update` |
-| `bash install.sh` dice que falta algo | Instala lo que indica con `pkg install -y git nodejs ffmpeg` |
+| `bash install.sh` dice que falta algo | Instala lo indicado con `pkg install -y git nodejs ffmpeg` |
 | `npm install` falla | Ejecuta `pkg install -y python make clang` y repite `bash install.sh` |
 | `npm run update` dice que hay cambios locales | Revisa con `git status`. No edites archivos del proyecto |
 | `npm start` pide vincular otra vez | Se cerró la sesión en WhatsApp. Ejecuta `rm -rf session` y luego `npm start` |
+| `/ia` dice que no está configurada | Ejecuta `npm run setup:ia` |
 | El bot no arranca solo al reiniciar | Instala Termux:Boot desde la misma fuente que Termux y ábrelo una vez |
 | La terminal no responde | Pulsa `Ctrl + C` y repite el comando |
 

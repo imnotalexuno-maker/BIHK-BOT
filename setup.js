@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Asistente de vinculación: se ejecuta antes de encender el bot con `npm start`.
+// Asistente: vinculación de WhatsApp (por defecto) o configuración de IA (`npm run setup:ia`).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -81,7 +81,11 @@ function createAsker() {
   return { ask, close };
 }
 
-async function main() {
+const cancelled = () => {
+  throw new Error('Configuración cancelada.');
+};
+
+async function linkFlow() {
   if (isLinked()) {
     console.log('BIHK-BOT ya está vinculado. Para cambiar de cuenta: rm -rf session');
     return;
@@ -93,9 +97,6 @@ async function main() {
 
   const env = readEnv();
   const { ask, close } = createAsker();
-  const cancelled = () => {
-    throw new Error('Configuración cancelada.');
-  };
 
   console.log('\n  BIHK-BOT · Vinculación de WhatsApp\n');
   console.log('  ¿Cómo quieres conectarte?\n');
@@ -113,7 +114,7 @@ async function main() {
   if (method === 'code') {
     const hint = phone ? ` (Enter para ${phone})` : '';
     for (;;) {
-      const typed = (((await ask(`\n  Número del bot, con código de país y sin +${hint}: `)) ?? cancelled()))
+      const typed = ((await ask(`\n  Número del bot, con código de país y sin +${hint}: `)) ?? cancelled())
         .trim()
         .replace(/\D/g, '');
       const value = typed || phone;
@@ -135,7 +136,40 @@ async function main() {
   );
 }
 
-main().then(() => process.exit(0)).catch((e) => {
+async function aiFlow() {
+  if (!process.stdin.isTTY) {
+    console.error('Ejecuta "npm run setup:ia" directamente desde Termux.');
+    process.exit(1);
+  }
+
+  const env = readEnv();
+  const { ask, close } = createAsker();
+
+  console.log('\n  BIHK-BOT · Configuración de IA\n');
+  console.log('  Funciona con APIs compatibles con OpenAI (OpenAI, Groq, etc.).');
+  console.log('  Tu API key no se muestra en otros lugares, pero sí aparece mientras la escribes.\n');
+
+  const key = ((await ask('  API key: ')) ?? cancelled()).trim();
+  if (!key) {
+    close();
+    throw new Error('No escribiste la API key.');
+  }
+
+  const defaultModel = env.AI_MODEL || 'gpt-4o-mini';
+  const model = ((await ask(`\n  Modelo (Enter para ${defaultModel}): `)) ?? cancelled()).trim();
+  close();
+
+  writeEnv({
+    ...env,
+    AI_API_KEY: key,
+    AI_MODEL: model || defaultModel,
+    AI_BASE_URL: env.AI_BASE_URL || 'https://api.openai.com/v1'
+  });
+  console.log('\n  IA configurada. Para aplicarla: npm stop && npm start\n');
+}
+
+const flow = process.argv[2] === 'ai' ? aiFlow : linkFlow;
+flow().then(() => process.exit(0)).catch((e) => {
   console.error(`\n  ${e.message}`);
   process.exit(1);
 });

@@ -3,6 +3,18 @@
 Todas las versiones notables de BIHK-BOT se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [2.5.0] - 2026-12-01
+
+### Añadido
+- `/menu` con banner en video, secciones con íconos y versión.
+- `/sticker` acepta imagen o video. Opciones `name:` (nombre del pack) y `descripción:` (autor), guardadas en el sticker.
+- `/ia <pregunta>` con cualquier API compatible con OpenAI. Límite de 3 consultas por minuto por usuario. Configuración con `npm run setup:ia`.
+- `/calc` (calculadora segura, sin eval), `/hora [zona]`, `/password [longitud]`, `/base64 enc|dec` y `/toimg`.
+- Pruebas de calculadora y de metadatos de sticker.
+
+### Cambiado
+- `/sticker-audio` incluye el nombre del pack.
+
 ## [2.4.0] - 2026-12-01
 
 ### Añadido
