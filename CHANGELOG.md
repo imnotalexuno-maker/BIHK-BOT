@@ -1,20 +1,41 @@
-# Changelog
+# Registro de cambios
 
-## 2.2.0
+Todas las versiones notables de BIHK-BOT se documentan aquí.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.0] - 2026-12-01
+
+### Añadido
+- Asistente de vinculación en `npm start`: elige QR o código de 8 dígitos y escribe el número. Ya no hace falta editar `.env`.
+- Comando `npm run setup` para repetir la configuración.
+
+### Cambiado
+- `install.sh` ya no instala paquetes; valida que estén instalados.
+- README reorganizado, con los comandos `pkg install` explícitos.
+
+## [2.2.0]
+
+### Añadido
 - Arranque 24/7 integrado con `watchdog.js`: reinicia el bot con espera creciente y guarda logs con rotación.
-- `npm start`, `npm stop` y `npm run status` reemplazan a pm2.
-- `install.sh` instala dependencias y configura el arranque automático con Termux:Boot.
-- `/sticker-audio` envía el sticker animado y su audio como nota de voz.
+- `npm start`, `npm stop` y `npm run status`.
+- `install.sh` configura el arranque automático con Termux:Boot.
 - Pruebas (`npm test`), revisión de sintaxis (`npm run check`) y CI en GitHub Actions.
-- Dependabot, LICENSE, SECURITY.md y .gitattributes para scripts LF.
+- Dependabot, LICENSE, SECURITY.md, CONTRIBUTING.md y `.gitattributes`.
 
-## 2.1.0
+### Cambiado
+- `/sticker-audio` envía el sticker animado y su audio como nota de voz.
+- pm2 ya no es necesario.
 
-- Comandos de grupo: tagall, hidetag, kick, add, promote, demote, grupo, link, ginfo.
-- Antilink por grupo.
-- Comandos de diversión: dado, moneda, pregunta, encuesta, id.
+## [2.1.0]
 
-## 2.0.0
+### Añadido
+- Comandos de grupo: `/tagall`, `/hidetag`, `/kick`, `/add`, `/promote`, `/demote`, `/grupo`, `/link`, `/ginfo`.
+- Antilink por grupo con `/antilink`.
+- Comandos de diversión: `/dado`, `/moneda`, `/pregunta`, `/encuesta`, `/id`.
 
-- Reescritura minimalista con admins, prefijo configurable y stickers.
+## [2.0.0]
+
+### Añadido
+- Reescritura minimalista: admin principal, admins extra, prefijo configurable y stickers.
+- Comandos de admin: `/prefix`, `/status` y `/admin`.
+- Comandos de utilidad: `/clima`, `/cripto`, `/chiste`, `/traducir`, `/wiki`, `/qr`, `/sticker`, `/sticker-audio`.

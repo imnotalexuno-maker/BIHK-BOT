@@ -11,6 +11,7 @@ import { load as loadConfig } from './lib/config.js';
 
 const logger = pino({ level: 'silent' });
 const PHONE = (process.env.BOT_PHONE || '').replace(/\D/g, '');
+const USE_QR = (process.env.LINK_METHOD || 'code').toLowerCase() === 'qr';
 
 loadConfig();
 await loadCommands();
@@ -23,17 +24,17 @@ async function start() {
     version,
     auth: state,
     logger,
-    printQRInTerminal: false,
+    printQRInTerminal: USE_QR,
     browser: Browsers.ubuntu('Chrome'),
     markOnlineOnConnect: false
   });
 
   sock.ev.on('creds.update', saveCreds);
 
-  // Vinculación con código (sin QR, ideal para Termux)
-  if (!sock.authState.creds.registered) {
+  // Vinculación con código de 8 dígitos (la opción QR la muestra Baileys)
+  if (!sock.authState.creds.registered && !USE_QR) {
     if (!PHONE) {
-      console.error('Define BOT_PHONE en .env (código de país, sin +).');
+      console.error('Falta BOT_PHONE. Ejecuta "npm run setup".');
       process.exit(1);
     }
     setTimeout(async () => {
@@ -53,7 +54,7 @@ async function start() {
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code === DisconnectReason.loggedOut) {
         // Exit 0: el watchdog sabe que no debe reiniciar con una sesión inválida
-        console.log('Sesión cerrada desde WhatsApp. Borra ./session y vuelve a vincular.');
+        console.log('Sesión cerrada desde WhatsApp. Ejecuta "rm -rf session" y luego "npm start".');
         process.exit(0);
       }
       console.log('Reconectando en 5 s...');
