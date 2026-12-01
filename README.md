@@ -151,6 +151,9 @@ En los ajustes de Android, quita la optimización de batería a Termux y a Termu
 
 ## Problemas comunes
 
+- **Pide `Username` y `Password` al hacer `git clone`:** el repositorio es privado. Pulsa `Ctrl + C`. Para clonarlo sin contraseña, el dueño debe hacerlo público en GitHub: **Settings → General → Danger Zone → Change visibility → Public**.
+- **Aparece `No command 3. found`:** copiaste un título del README junto con el comando. Copia solo lo que está dentro de los bloques de código, sin los números ni los títulos (`### 3. ...`).
+- **Se queda pegado:** pulsa `Ctrl + C` para cancelar y vuelve a escribir el comando.
 - **`pkg` es lento o falla:** cambia de servidor con `termux-change-repo` y vuelve a intentar `pkg update`.
 - **`npm install` falla:** usa los comandos del paso 5.
 - **El código de vinculación no aparece:** revisa que `BOT_PHONE` esté bien escrito en `.env`.
