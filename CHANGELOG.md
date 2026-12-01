@@ -3,6 +3,15 @@
 Todas las versiones notables de BIHK-BOT se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [2.4.0] - 2026-12-01
+
+### Añadido
+- `npm run update`: actualiza sin cerrar sesión. Respalda sesión, `.env` y datos; detiene el bot; descarga, instala y verifica; si algo falla, vuelve a la versión anterior.
+- Respaldos automáticos en `backups/` (se conservan los últimos 5).
+
+### Cambiado
+- README con instalación en orden, sección de actualización y tabla de problemas comunes.
+
 ## [2.3.0] - 2026-12-01
 
 ### Añadido

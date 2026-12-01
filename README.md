@@ -10,9 +10,13 @@ Bot de WhatsApp para grupos y chats privados. Corre 24/7 en Termux (Android) con
 
 Instala Termux desde Google Play o F-Droid. Para el arranque automático, instala también Termux:Boot desde la misma fuente.
 
+Pasos, en orden. Copia solo lo que está dentro de cada bloque.
+
 ```bash
 termux-setup-storage
 ```
+
+Si pregunta `(y/n)`, escribe `y` y pulsa Enter.
 
 ```bash
 pkg update -y && pkg upgrade -y
@@ -38,9 +42,30 @@ bash install.sh
 npm start
 ```
 
-`npm start` abre el asistente: elige **QR** o **código de 8 dígitos** y escribe tu número. Después vincula el bot en WhatsApp, en **Dispositivos vinculados**.
+`npm start` abre un asistente: elige **1** (QR) o **2** (código de 8 dígitos), escribe tu número si eliges 2 y pulsa Enter. Después vincula el bot en WhatsApp, en **Dispositivos vinculados**.
 
-Si `git clone` pide usuario y contraseña, el repositorio es privado.
+Los avisos `npm warn allow-scripts` son normales; no son errores.
+
+## Actualizar
+
+Entra a la carpeta del bot y ejecuta:
+
+```bash
+cd ~/BIHK-BOT
+```
+
+```bash
+npm run update
+```
+
+La actualización:
+
+- Respalda tu sesión, `.env` y datos antes de tocar nada.
+- Detiene el bot, descarga la nueva versión, instala dependencias y lo vuelve a encender.
+- **No cierra la sesión**: no tienes que vincular de nuevo.
+- Si algo falla, regresa a la versión anterior y reinicia el bot.
+
+Si tienes cambios locales en archivos del proyecto, la actualización no se ejecuta. Revísalos con `git status`.
 
 ## Comandos
 
@@ -77,9 +102,7 @@ Si `git clone` pide usuario y contraseña, el repositorio es privado.
 
 El dueño es la cuenta vinculada al bot. Los admins extra se agregan con `/admin add`.
 
-## 24/7
-
-`npm start` mantiene el bot encendido: si se cae, lo reinicia. Los registros quedan en `logs/bot.log`.
+## Control del bot
 
 ```bash
 npm run status
@@ -89,23 +112,23 @@ npm run status
 npm stop
 ```
 
-Quita la optimización de batería de Termux y de Termux:Boot en Android.
-
-Para cambiar de cuenta, borra la sesión y vuelve a vincular:
-
-```bash
-rm -rf session
-```
-
 ```bash
 npm start
 ```
 
+Los registros quedan en `logs/bot.log`. Quita la optimización de batería de Termux y Termux:Boot en Android para que no se cierren.
+
 ## Problemas comunes
 
-- **`bash install.sh` dice que falta algo:** instala lo que indica con `pkg install`.
-- **`npm install` falla:** ejecuta `pkg install -y python make clang` y repite `bash install.sh`.
-- **El bot no arranca solo al reiniciar:** revisa que Termux:Boot esté instalado desde la misma fuente que Termux, y ábrelo una vez.
+| Mensaje | Solución |
+|---|---|
+| `git clone` dice que la carpeta ya existe | Ya lo clonaste. Usa `cd ~/BIHK-BOT` y luego `npm run update` |
+| `bash install.sh` dice que falta algo | Instala lo que indica con `pkg install -y git nodejs ffmpeg` |
+| `npm install` falla | Ejecuta `pkg install -y python make clang` y repite `bash install.sh` |
+| `npm run update` dice que hay cambios locales | Revisa con `git status`. No edites archivos del proyecto |
+| `npm start` pide vincular otra vez | Se cerró la sesión en WhatsApp. Ejecuta `rm -rf session` y luego `npm start` |
+| El bot no arranca solo al reiniciar | Instala Termux:Boot desde la misma fuente que Termux y ábrelo una vez |
+| La terminal no responde | Pulsa `Ctrl + C` y repite el comando |
 
 ## Documentación
 
