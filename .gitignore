@@ -1,0 +1,11 @@
+# Secretos y datos locales
+.env
+.env.*
+!.env.example
+session/
+data/
+tmp/
+
+# Dependencias y logs
+node_modules/
+*.log
