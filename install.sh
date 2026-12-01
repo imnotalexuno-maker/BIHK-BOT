@@ -1,25 +1,33 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Instalador de BIHK-BOT para Termux
+# BIHK-BOT: instalación y arranque automático en Termux.
 set -e
-cd "$(dirname "$0")"
 
-echo "==> Actualizando paquetes"
-pkg update -y && pkg upgrade -y
+REPO="$(cd "$(dirname "$0")" && pwd)"
+cd "$REPO"
 
-echo "==> Instalando Node.js, ffmpeg y git"
+echo "[1/4] Instalando Node.js, ffmpeg y git..."
 pkg install -y nodejs ffmpeg git
 
-echo "==> Instalando dependencias"
+echo "[2/4] Instalando dependencias del bot..."
 npm install --omit=dev
 
-echo "==> Instalando PM2 (mantiene el bot 24/7)"
-npm install -g pm2
+echo "[3/4] Preparando configuración..."
+[ -f .env ] || cp .env.example .env
+chmod 600 .env
+mkdir -p session data logs
+chmod 700 session data logs
 
-[ -f .env ] || { cp .env.example .env; chmod 600 .env; }
-mkdir -p session data && chmod 700 session data
+echo "[4/4] Configurando arranque automático (requiere Termux:Boot)..."
+BOOT_DIR="$HOME/.termux/boot"
+mkdir -p "$BOOT_DIR"
+cat > "$BOOT_DIR/bihk-bot.sh" <<EOF
+#!/data/data/com.termux/files/usr/bin/sh
+termux-wake-lock
+cd "$REPO" && nohup node watchdog.js start >/dev/null 2>&1 &
+EOF
+chmod +x "$BOOT_DIR/bihk-bot.sh"
 
 echo ""
-echo "Listo. Siguientes pasos:"
-echo "  1) nano .env                 (pon BOT_PHONE)"
-echo "  2) node index.js             (vincula con el código y luego Ctrl+C)"
-echo "  3) termux-wake-lock && pm2 start index.js --name bihk-bot && pm2 save"
+echo "Instalación lista."
+echo "1) Edita tu número:   nano .env   (BOT_PHONE)"
+echo "2) Inicia el bot:     npm start"

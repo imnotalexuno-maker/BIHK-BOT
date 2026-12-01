@@ -48,12 +48,13 @@ async function start() {
   }
 
   sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-    if (connection === 'open') console.log('BIHK-BOT conectado ✅');
+    if (connection === 'open') console.log('BIHK-BOT conectado');
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code === DisconnectReason.loggedOut) {
-        console.log('Sesión cerrada. Borra ./session y vuelve a vincular.');
-        return;
+        // Exit 0: el watchdog sabe que no debe reiniciar con una sesión inválida
+        console.log('Sesión cerrada desde WhatsApp. Borra ./session y vuelve a vincular.');
+        process.exit(0);
       }
       console.log('Reconectando en 5 s...');
       setTimeout(start, 5000);

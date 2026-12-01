@@ -1,13 +1,18 @@
 {
   "name": "bihk-bot",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "description": "Bot de WhatsApp minimalista para Termux con comandos /",
   "type": "module",
   "private": true,
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "check": "node --check index.js && node --check lib/handler.js"
+    "start": "node watchdog.js start",
+    "stop": "node watchdog.js stop",
+    "status": "node watchdog.js status",
+    "dev": "node index.js",
+    "test": "node --test",
+    "check": "node scripts/check.js",
+    "audit": "npm audit --omit=dev --audit-level=high"
   },
   "engines": {
     "node": ">=18"

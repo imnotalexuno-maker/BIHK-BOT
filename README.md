@@ -1,9 +1,10 @@
 # BIHK-BOT
 
-Bot de WhatsApp para grupos y chats privados. Corre en Termux (Android) con comandos que empiezan con `/`.
+Bot de WhatsApp para grupos y chats privados. Corre en Termux (Android), 24/7, con comandos que empiezan con `/`.
 
 ![Node](https://img.shields.io/badge/Node-%E2%89%A518-339933?logo=nodedotjs&logoColor=white)
 ![Termux](https://img.shields.io/badge/Termux-Android-3DDC84?logo=android&logoColor=white)
+![CI](https://github.com/imnotalexuno-maker/BIHK-BOT/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 ---
@@ -12,43 +13,21 @@ Bot de WhatsApp para grupos y chats privados. Corre en Termux (Android) con coma
 
 Termux es una terminal Linux (shell bash) para Android. No necesita root.
 
-Instálalo desde Google Play o F-Droid. Si usas **Termux:Boot**, instálalo desde la misma fuente que Termux.
+Instálalo desde Google Play o F-Droid. Si usarás arranque automático, instala **Termux:Boot** desde la misma fuente.
 
-### 1. Permiso de almacenamiento
+**1. Permiso de almacenamiento**
 
 ```bash
 termux-setup-storage
 ```
 
-### 2. Actualizar paquetes
+**2. Actualizar paquetes**
 
 ```bash
-pkg update
+pkg update -y && pkg upgrade -y
 ```
 
-```bash
-pkg upgrade
-```
-
-### 3. Instalar herramientas
-
-```bash
-pkg install git
-```
-
-```bash
-pkg install nodejs
-```
-
-```bash
-pkg install ffmpeg
-```
-
-### 4. Descargar el bot
-
-```bash
-cd ~
-```
+**3. Descargar el bot**
 
 ```bash
 git clone https://github.com/imnotalexuno-maker/BIHK-BOT.git
@@ -58,27 +37,17 @@ git clone https://github.com/imnotalexuno-maker/BIHK-BOT.git
 cd BIHK-BOT
 ```
 
-### 5. Instalar dependencias
+**4. Instalar**
 
 ```bash
-npm install
+bash install.sh
 ```
 
-Si `npm install` falla por compilación, instala las herramientas de compilación y repite el paso:
+Este paso instala Node.js, ffmpeg y las dependencias, crea `.env` y configura el arranque automático.
 
-```bash
-pkg install python make clang
-```
+Si aparece `(Y/I/N/O/D/Z) [default=N]`, escribe `y` y pulsa Enter.
 
-```bash
-npm install
-```
-
-### 6. Configurar el número
-
-```bash
-cp .env.example .env
-```
+**5. Poner tu número**
 
 ```bash
 nano .env
@@ -88,7 +57,7 @@ En `BOT_PHONE` escribe el número **del bot**, con código de país y sin `+`. E
 
 Para guardar en nano: `Ctrl + O`, `Enter`, luego `Ctrl + X`.
 
-### 7. Iniciar y vincular
+**6. Iniciar y vincular**
 
 ```bash
 npm start
@@ -96,72 +65,54 @@ npm start
 
 Aparecerá un código de 8 caracteres. En WhatsApp del bot ve a **Dispositivos vinculados → Vincular con número de teléfono** y escríbelo.
 
-Cuando salga `BIHK-BOT conectado`, el bot ya responde. Para detenerlo, presiona `Ctrl + C`.
+Cuando aparezca `BIHK-BOT conectado`, el bot ya responde. Déjalo corriendo; no cierres Termux. Si instalaste Termux:Boot, el bot también arranca solo al encender el celular.
 
-### 8. Dejarlo encendido 24/7
+---
+
+## 24/7
+
+El bot corre con un supervisor (`watchdog.js`) que:
+
+- Reinicia el bot si se cae, con espera creciente hasta 60 s.
+- Evita que Android duerma Termux con `termux-wake-lock`.
+- Guarda registros en `logs/bot.log`, con rotación al llegar a 2 MB.
+- Impide que corran dos copias a la vez.
+
+Comandos:
 
 ```bash
-npm install -g pm2
+npm run status
 ```
 
 ```bash
-termux-wake-lock
+npm stop
 ```
 
 ```bash
-pm2 start index.js --name bihk-bot
+npm start
 ```
 
-```bash
-pm2 save
-```
-
-Ver logs:
-
-```bash
-pm2 logs bihk-bot
-```
-
-**Arrancar solo al reiniciar el celular:** instala Termux:Boot, ábrelo una vez y crea el script:
-
-```bash
-mkdir -p ~/.termux/boot
-```
-
-```bash
-nano ~/.termux/boot/bihk.sh
-```
-
-Dentro del archivo pon estas dos líneas:
-
-```bash
-termux-wake-lock
-pm2 resurrect
-```
-
-Guarda y dale permiso de ejecución:
-
-```bash
-chmod +x ~/.termux/boot/bihk.sh
-```
-
-En los ajustes de Android, quita la optimización de batería a Termux y a Termux:Boot.
+Quita la optimización de batería de Termux y de Termux:Boot en los ajustes de Android para que no se cierren.
 
 ---
 
 ## Problemas comunes
 
-- **Pide `Username` y `Password` al hacer `git clone`:** el repositorio es privado. Pulsa `Ctrl + C`. Para clonarlo sin contraseña, el dueño debe hacerlo público en GitHub: **Settings → General → Danger Zone → Change visibility → Public**.
-- **Aparece `No command 3. found`:** copiaste un título del README junto con el comando. Copia solo lo que está dentro de los bloques de código, sin los números ni los títulos (`### 3. ...`).
-- **Se queda pegado:** pulsa `Ctrl + C` para cancelar y vuelve a escribir el comando.
-- **`pkg` es lento o falla:** cambia de servidor con `termux-change-repo` y vuelve a intentar `pkg update`.
-- **`npm install` falla:** usa los comandos del paso 5.
-- **El código de vinculación no aparece:** revisa que `BOT_PHONE` esté bien escrito en `.env`.
-- **Se desvinculó o pide vincular otra vez:** borra la carpeta de sesión y repite el paso 7:
+- **`git clone` pide `Username` y `Password`:** el repositorio es privado. Pulsa `Ctrl + C`. Para clonarlo sin contraseña, el dueño debe hacerlo público en **Settings → General → Danger Zone → Change visibility → Public**.
+- **`No command 3. found`:** copiaste un título junto con el comando. Copia solo lo que está dentro de los bloques de código.
+- **`bash install.sh` falla en `npm install`:** instala herramientas de compilación con `pkg install python make clang` y vuelve a correr `bash install.sh`.
+- **`pkg` es lento o falla:** cambia de servidor con `termux-change-repo` y repite `pkg update -y`.
+- **Pide vincular otra vez:** se cerró la sesión desde WhatsApp. Borra la sesión y vuelve a vincular:
 
 ```bash
 rm -rf session
 ```
+
+```bash
+npm start
+```
+
+- **El bot no arranca solo al reiniciar:** revisa que instalaste Termux:Boot desde la misma fuente que Termux y que abriste la app una vez.
 
 ---
 
@@ -205,9 +156,11 @@ Para cambiar el prefijo: `/prefix !` (después usas `!menu`).
 | `/sticker` | Imagen a sticker. Envíala con el comando en el pie, o responde a una imagen |
 | `/sticker-audio` | Video a sticker animado, y su audio como nota de voz (máx. 8 s) |
 
+WhatsApp no tiene una forma pública de crear un sticker con sonido desde un bot, por eso el audio se envía aparte.
+
 ### Grupos
 
-Los comandos marcados con admin del grupo requieren que quien los usa sea admin, y que el bot también sea admin.
+Los comandos de admin del grupo requieren que quien los usa sea admin, y que el bot también sea admin.
 
 | Comando | Quién puede | Qué hace |
 |---|---|---|
@@ -239,47 +192,54 @@ Los comandos marcados con admin del grupo requieren que quien los usa sea admin,
 
 ---
 
-## Stickers con audio
+## Estructura
 
-WhatsApp no tiene una forma pública de crear un sticker con sonido desde un bot. Por eso `/sticker-audio` envía dos mensajes: el sticker animado, sin sonido, y el audio del video como nota de voz.
+```
+BIHK-BOT/
+├── index.js          Conexión a WhatsApp y manejo de mensajes
+├── watchdog.js       Supervisor 24/7: reinicios y logs
+├── install.sh        Instalación y arranque automático en Termux
+├── commands/         Un archivo por comando
+├── lib/              Configuración, seguridad, grupos, HTTP y media
+├── scripts/check.js  Revisión de sintaxis
+├── test/             Pruebas
+└── .github/          CI y Dependabot
+```
 
 ---
 
 ## Seguridad
 
-- `.env` está en `.gitignore`. Solo se sube `.env.example`.
-- La carpeta `session/` tiene las credenciales de la cuenta. Nunca la subas. Si se filtra, cierra sesión desde WhatsApp en Dispositivos vinculados.
-- El bot no abre puertos. Solo hace conexiones salientes.
+Ver [SECURITY.md](SECURITY.md) para reportar vulnerabilidades y para saber qué datos maneja el bot.
+
+Resumen:
+
+- `.env`, `session/`, `data/` y `logs/` están en `.gitignore`.
+- El bot no abre puertos; solo hace conexiones salientes.
 - Las APIs están en una lista permitida, solo por HTTPS, con timeout y tamaño máximo.
-- ffmpeg recibe argumentos en lista. El texto de los usuarios nunca se ejecuta en una shell.
+- Sin ejecución de texto del usuario en una shell.
 - Anti-spam: 5 comandos cada 10 segundos por usuario. El dueño está exento.
-- Los archivos temporales se borran al terminar.
-- Revisa dependencias con `npm audit`.
 
 ---
 
-## Crear un comando
+## Desarrollo
 
-Crea `commands/nombre.js`:
-
-```js
-export default {
-  name: 'hola',
-  desc: 'Saluda',
-  // admin: true,       // solo admins del bot
-  // principal: true,   // solo el dueño
-  // group: true,       // solo en grupos
-  // groupAdmin: true,  // solo admins del grupo (el bot también debe serlo)
-  async run(ctx) {
-    await ctx.reply('¡Hola!');
-  }
-};
+```bash
+npm run dev
 ```
 
-Después reinicia con `pm2 restart bihk-bot`.
+```bash
+npm run check
+```
+
+```bash
+npm test
+```
+
+Para crear un comando nuevo, revisa [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## Licencia
 
-MIT
+MIT. Ver [LICENSE](LICENSE).
